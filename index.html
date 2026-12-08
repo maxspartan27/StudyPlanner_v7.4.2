@@ -1,0 +1,552 @@
+<!DOCTYPE html>
+<html lang="uk" data-theme="light" data-visual-mode="photo" data-perf="smooth">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="author" content="Максим Ковалишин">
+  <meta name="copyright" content="© 2026, StudyPlanner v7.4.2 (build 754) RS8. Автор: Максим Ковалишин (студент групи К-41, власник проєкту StudyPlanner, CEO @MaxNT_Official). Всі права захищені, вміст захищений під авторським правом.">
+  <meta name="description" content="StudyPlanner v7.4.2 (build 754) RS8 — флагманська модульна екосистема планування навчання, Кабінету викладача Солонинко Наталії Миколаївни (ЦК F3, каб. № 55), Word &amp; Документи, Студія Презентацій, Нотатки Pro, Кабінету студента К-41 та Python 3. Автор: Максим Ковалишин.">
+  <meta name="version" content="7.4.2.754">
+  <title>StudyPlanner v7.4.2 (build 754) RS8 — Кабінет Викладача, Word, Презентації, Нотатки Pro | Автор: Максим Ковалишин</title>
+  <link rel="icon" type="image/svg+xml" href="img/favicon.svg">
+  <link rel="preload" as="image" href="img/web/wall-light.jpg">
+  <link rel="stylesheet" href="css/themes.css">
+  <link rel="stylesheet" href="css/styles.css">
+  <link rel="stylesheet" href="css/views.css">
+  <link rel="stylesheet" href="css/office.css">
+</head>
+<body>
+  <!-- Анімований вітальний екран при відкритті сайту (60+ FPS GPU, ~2.1 сек) -->
+  <!-- Послідовне міні-інтро Кабінету Студента («Вітаю!» → «Раді тебе вітати!») -->
+  <div id="welcome-splash" class="welcome-splash is-animating" role="status" aria-live="polite" aria-label="Міні-інтро Кабінету Студента StudyPlanner v7.4.2 RS8">
+    <div class="welcome-card">
+      <div style="display:flex; justify-content:center; margin-bottom:12px;">
+        <div class="avatar-luxury-frame frame-royal-cyan avatar-size-sm">
+          <div class="avatar-luxury-ring"></div>
+          <img src="img/avatars/author-kovalyshyn.jpg" alt="Максим Ковалишин" class="avatar-luxury-img">
+        </div>
+      </div>
+      <div id="welcome-greeting-text" class="welcome-greeting-pill">✨ Міні-інтро Кабінету Студента</div>
+      <div id="welcome-student-stage" class="welcome-student-stage stage-pop">Вітаю!</div>
+      <h2 class="welcome-title">
+        <span>Study<span class="welcome-title-grad">Planner</span></span>
+        <span class="badge-v2">v7.4.2 • build 754 RS8</span>
+      </h2>
+      <p id="welcome-subtext" class="welcome-subtitle">
+        Оновлення v7.4.2 (build 754): Вичитка пар — журнал, автозаповнення з розкладу, прогноз і звіти; Віджети, План заняття, Ризик-радар!</p>
+      <div class="welcome-meta-row">
+        <span id="welcome-chip-tasks" class="welcome-meta-chip">📋 Завантаження екосистеми...</span>
+        <span id="welcome-chip-theme" class="welcome-meta-chip">🎨 20 Тем &amp; SmartGrid RS8</span>
+        <span class="welcome-meta-chip">👑 Автор: Максим Ковалишин (К-41)</span>
+      </div>
+      <div class="welcome-progress-track" aria-hidden="true">
+        <div class="welcome-progress-fill"></div>
+      </div>
+      <div class="welcome-skip-hint">⚡ Redstone 7 (b728) • Натисніть будь-де або Esc, щоб пропустити →</div>
+    </div>
+  </div>
+
+  <!-- Апаратний шар фото-шпалер та колірної атмосфери v7.1 RS6 (Zero-Overdraw) -->
+  <div id="site-wallpaper-layer" aria-hidden="true"></div>
+  <div id="site-wallpaper-overlay" aria-hidden="true"></div>
+
+  <!-- Полотно для багатоколірного конфеті -->
+  <canvas id="confetti-canvas"></canvas>
+
+  <a class="skip-link" href="#main">Перейти до основного вмісту</a>
+
+  <!-- РІВЕНЬ 1 НАВІГАЦІЇ RS6: Капсульна Головна Шапка з живими лічильниками -->
+  <header class="site-header">
+    <div class="container header-inner">
+      <div class="brand-wrap">
+        <a class="brand-group" href="#/" aria-label="StudyPlanner головна">
+          <img src="img/logo.svg" alt="StudyPlanner логотип" class="brand-logo" width="38" height="38">
+          <span class="brand-title">Study<span>Planner</span></span>
+        </a>
+        <span class="badge-version" title="Флагманський реліз StudyPlanner v7.4.2 (build 754) RS8">
+          v7.4.2 RS8 <span class="badge-build">build 754</span>
+        </span>
+      </div>
+
+      <div class="header-right">
+        <nav class="header-nav rs6-pill-nav" aria-label="Основна навігація RS6">
+          <a href="#/" id="nav-list" class="nav-link">
+            <span>🏠 Головна</span>
+            <span id="nav-badge-tasks" class="nav-badge-count">0</span>
+          </a>
+          <a href="#/teacher" id="nav-teacher" class="nav-link nav-link-featured" title="Кабінет викладача: Наталія Солонинко (Голова ЦК спеціальності F3 Комп’ютерні науки)">
+            <span>👩‍🏫 Викладач F3</span>
+          </a>
+          <a href="#/owner" id="nav-owner" class="nav-link nav-link-featured" title="Кабінет Власника платформи: Максим Ковалишин (К-41) • Root-адміністратор, Консоль та DevTools">
+            <span>👑 Власник</span>
+          </a>
+          <a href="#/docs" id="nav-docs" class="nav-link" title="Текстовий редактор StudyPlanner Word та менеджер документів (.doc / A4 / PDF)">📘 Word</a>
+          <a href="#/slides" id="nav-slides" class="nav-link" title="Студія презентацій StudyPlanner Slides (.PPTX / HTML / Показ слайдів)">📽️ Слайди</a>
+          <a href="#/portfolio" id="nav-portfolio" class="nav-link nav-link-featured">
+            <span>💼 Портфоліо</span>
+            <span id="nav-badge-portfolio" class="nav-badge-count">6</span>
+          </a>
+          <a href="#/analytics" id="nav-analytics" class="nav-link">📊 Статистика</a>
+          <a href="#/grades" id="nav-grades" class="nav-link">🎓 Оцінки</a>
+          <a href="#/flashcards" id="nav-flashcards" class="nav-link">🧠 Картки</a>
+          <a href="#/themes" id="nav-themes" class="nav-link">🎨 20 Тем</a>
+          <a href="#/article" id="nav-article" class="nav-link">📖 Огляд</a>
+          <a href="#/new" id="nav-new" class="btn btn-primary">➕ Додати</a>
+        </nav>
+
+        <div class="header-controls">
+          <!-- Живий міні-індикатор активного таймера Pomodoro -->
+          <button type="button" id="header-pomo-pill" class="header-pomo-pill" title="Активний таймер Pomodoro — натисніть для відкриття Zen-екрана">⏱️ 25:00</button>
+
+          <!-- Кнопка миттєвої Командної палітри Ctrl+K -->
+          <button type="button" id="btn-cmd-palette" class="cmd-trigger-btn" aria-label="Командна палітра пошуку та швидких дій (Ctrl+K)" title="Командна палітра пошуку та дій (Ctrl+K)">
+            <span>🔍</span>
+            <span class="cmd-kbd">Ctrl+K</span>
+          </button>
+
+          <!-- Нова кнопка Центру керування RS6 & Python Sync (клавіша D) -->
+          <button type="button" class="icon-btn" id="btn-quick-drawer" aria-label="Відкрити бічний Центр керування RS6 та Python Sync (клавіша D)" title="Центр керування RS6, Експрес-завдання &amp; Python Sync (клавіша D)">🎛️</button>
+
+          <!-- Швидке перемикання режиму фону: Фото-шпалери / Чиста кольорова / Сяйво -->
+          <button type="button" class="icon-btn" id="visual-mode-btn" aria-label="Перемкнути режим фону" title="Режим фону: Фото-шпалери / Кольорова тема / Сяйво (клавіша W)">🖼️</button>
+
+          <!-- Кнопка палітри 20 тем з меню вибору -->
+          <button type="button" class="icon-btn" id="theme-menu-btn" aria-label="Вибрати кольорову або фото-тему (20 тем)" title="Палітра 20 тем та конструктор Хамелеон (клавіша T)">🎨</button>
+
+          <!-- Випадаюче меню 20 тем із фото-прев'ю -->
+          <div id="theme-picker-popover" class="theme-picker-popover" role="dialog" aria-label="Вибір теми та режиму шпалер">
+            <div class="theme-picker-title">
+              <span>20 Фото &amp; Кольорових тем v7.4.2 RS8</span>
+              <a href="#/themes" class="popover-studio-link">Студія тем →</a>
+            </div>
+
+            <div class="popover-mode-bar" role="group" aria-label="Стиль фону теми">
+              <button type="button" class="popover-mode-chip" data-vmode="photo" title="Фонові HD шпалери + матове скло">🖼️ Фото</button>
+              <button type="button" class="popover-mode-chip" data-vmode="color" title="Чиста кольорова тема без фото на фоні">🎨 Колір</button>
+              <button type="button" class="popover-mode-chip" data-vmode="mesh" title="Кольоровий градієнтний перелив">✨ Градієнт</button>
+            </div>
+
+            <div id="popover-themes-list" class="popover-themes-scroll">
+              <button type="button" class="theme-option-btn" data-theme-val="faculty">
+                <img src="img/web/wall-emerald.jpg" alt="Академічний Смарагд ЦК F3" class="theme-mini-thumb" data-photo="img/web/wall-emerald.jpg" data-svg="img/theme-faculty.svg" loading="lazy">
+                <span>👩‍🏫 Академічний Смарагд ЦК F3</span>
+                <span class="theme-new-tag">F3</span>
+                <span class="theme-swatch" style="background:#0ea5e9;"></span>
+              </button>
+              <button type="button" class="theme-option-btn" data-theme-val="ivory">
+                <img src="img/web/wall-library.jpg" alt="Університет Слонова Кістка" class="theme-mini-thumb" data-photo="img/web/wall-library.jpg" data-svg="img/theme-ivory.svg" loading="lazy">
+                <span>🏛️ Університет Слонова Кістка</span>
+                <span class="theme-new-tag">F3</span>
+                <span class="theme-swatch" style="background:#b45309;"></span>
+              </button>
+              <button type="button" class="theme-option-btn" data-theme-val="rs6">
+                <img src="img/web/wall-cybergrid.jpg" alt="RS6 Титан &amp; Карбон" class="theme-mini-thumb" data-photo="img/web/wall-cybergrid.jpg" data-svg="img/theme-rs6.svg" loading="lazy">
+                <span>🏎️ RS6 Титан &amp; Карбон</span>
+                <span class="theme-new-tag">RS6</span>
+                <span class="theme-swatch" style="background:#ef4444;"></span>
+              </button>
+              <button type="button" class="theme-option-btn" data-theme-val="royal">
+                <img src="img/web/wall-library.jpg" alt="Королівський Індиго" class="theme-mini-thumb" data-photo="img/web/wall-library.jpg" data-svg="img/theme-royal.svg" loading="lazy">
+                <span>👑 Королівський Індиго</span>
+                <span class="theme-new-tag">RS6</span>
+                <span class="theme-swatch" style="background:#6366f1;"></span>
+              </button>
+              <button type="button" class="theme-option-btn" data-theme-val="nordic">
+                <img src="img/web/wall-nordic.jpg" alt="Скандинавський фйорд" class="theme-mini-thumb" data-photo="img/web/wall-nordic.jpg" data-svg="img/theme-nordic.svg" loading="lazy">
+                <span>🏔️ Скандинавський фйорд</span>
+                <span class="theme-swatch" style="background:#0369a1;"></span>
+              </button>
+              <button type="button" class="theme-option-btn" data-theme-val="peach">
+                <img src="img/web/wall-peach.jpg" alt="Персиковий світанок" class="theme-mini-thumb" data-photo="img/web/wall-peach.jpg" data-svg="img/theme-peach.svg" loading="lazy">
+                <span>🍑 Персиковий світанок</span>
+                <span class="theme-swatch" style="background:#ea580c;"></span>
+              </button>
+              <button type="button" class="theme-option-btn" data-theme-val="obsidian">
+                <img src="img/web/wall-obsidian.jpg" alt="Обсидіан &amp; Золото" class="theme-mini-thumb" data-photo="img/web/wall-obsidian.jpg" data-svg="img/theme-obsidian.svg" loading="lazy">
+                <span>🖤 Обсидіан &amp; Золото</span>
+                <span class="theme-swatch" style="background:#ca8a04;"></span>
+              </button>
+              <button type="button" class="theme-option-btn" data-theme-val="forest">
+                <img src="img/web/wall-forest.jpg" alt="Осінній каньйон" class="theme-mini-thumb" data-photo="img/web/wall-forest.jpg" data-svg="img/theme-forest.svg" loading="lazy">
+                <span>🍁 Осінній каньйон</span>
+                <span class="theme-swatch" style="background:#ea580c;"></span>
+              </button>
+              <button type="button" class="theme-option-btn" data-theme-val="light">
+                <img src="img/web/wall-light.jpg" alt="Класична лазур" class="theme-mini-thumb" data-photo="img/web/wall-light.jpg" data-svg="img/theme-light.svg" loading="lazy">
+                <span>☀️ Класична лазур</span>
+                <span class="theme-swatch" style="background:#2563eb;"></span>
+              </button>
+              <button type="button" class="theme-option-btn" data-theme-val="dark">
+                <img src="img/web/wall-dark.jpg" alt="Глибокий космос" class="theme-mini-thumb" data-photo="img/web/wall-dark.jpg" data-svg="img/theme-dark.svg" loading="lazy">
+                <span>🌙 Глибокий космос</span>
+                <span class="theme-swatch" style="background:#0b1120;"></span>
+              </button>
+              <button type="button" class="theme-option-btn" data-theme-val="ocean">
+                <img src="img/web/wall-ocean.jpg" alt="Океанський бриз" class="theme-mini-thumb" data-photo="img/web/wall-ocean.jpg" data-svg="img/theme-ocean.svg" loading="lazy">
+                <span>🌊 Океанський бриз</span>
+                <span class="theme-swatch" style="background:#0284c7;"></span>
+              </button>
+              <button type="button" class="theme-option-btn" data-theme-val="emerald">
+                <img src="img/web/wall-emerald.jpg" alt="Смарагд &amp; Природа" class="theme-mini-thumb" data-photo="img/web/wall-emerald.jpg" data-svg="img/theme-emerald.svg" loading="lazy">
+                <span>🌿 Смарагд &amp; Природа</span>
+                <span class="theme-swatch" style="background:#10b981;"></span>
+              </button>
+              <button type="button" class="theme-option-btn" data-theme-val="matcha">
+                <img src="img/web/wall-matcha.jpg" alt="Японська матча" class="theme-mini-thumb" data-photo="img/web/wall-matcha.jpg" data-svg="img/theme-matcha.svg" loading="lazy">
+                <span>🍵 Японська матча</span>
+                <span class="theme-swatch" style="background:#16a34a;"></span>
+              </button>
+              <button type="button" class="theme-option-btn" data-theme-val="lavender">
+                <img src="img/web/wall-lavender.jpg" alt="Лавандовий аметист" class="theme-mini-thumb" data-photo="img/web/wall-lavender.jpg" data-svg="img/theme-lavender.svg" loading="lazy">
+                <span>💜 Лавандовий аметист</span>
+                <span class="theme-swatch" style="background:#7c3aed;"></span>
+              </button>
+              <button type="button" class="theme-option-btn" data-theme-val="sakura">
+                <img src="img/web/wall-sakura.jpg" alt="Квітуча сакура" class="theme-mini-thumb" data-photo="img/web/wall-sakura.jpg" data-svg="img/theme-sakura.svg" loading="lazy">
+                <span>🌸 Квітуча сакура</span>
+                <span class="theme-swatch" style="background:#db2777;"></span>
+              </button>
+              <button type="button" class="theme-option-btn" data-theme-val="aurora">
+                <img src="img/web/wall-aurora.jpg" alt="Арктичне сяйво" class="theme-mini-thumb" data-photo="img/web/wall-aurora.jpg" data-svg="img/theme-aurora.svg" loading="lazy">
+                <span>❄️ Арктичне сяйво</span>
+                <span class="theme-swatch" style="background:#0d9488;"></span>
+              </button>
+              <button type="button" class="theme-option-btn" data-theme-val="crimson">
+                <img src="img/web/wall-crimson.jpg" alt="Рубінове полум'я" class="theme-mini-thumb" data-photo="img/web/wall-crimson.jpg" data-svg="img/theme-crimson.svg" loading="lazy">
+                <span>🍷 Рубінове полум’я</span>
+                <span class="theme-swatch" style="background:#e11d48;"></span>
+              </button>
+              <button type="button" class="theme-option-btn" data-theme-val="amber">
+                <img src="img/web/wall-amber.jpg" alt="Золотий бурштин" class="theme-mini-thumb" data-photo="img/web/wall-amber.jpg" data-svg="img/theme-amber.svg" loading="lazy">
+                <span>🌅 Золотий бурштин</span>
+                <span class="theme-swatch" style="background:#d97706;"></span>
+              </button>
+              <button type="button" class="theme-option-btn" data-theme-val="neon">
+                <img src="img/web/wall-neon.jpg" alt="Кіберпанк Неон" class="theme-mini-thumb" data-photo="img/web/wall-neon.jpg" data-svg="img/theme-neon.svg" loading="lazy">
+                <span>🌌 Кіберпанк Неон</span>
+                <span class="theme-swatch" style="background:#0891b2;"></span>
+              </button>
+              <button type="button" class="theme-option-btn" data-theme-val="cosmos">
+                <img src="img/web/wall-cosmos.jpg" alt="Ультрафіолет Космос" class="theme-mini-thumb" data-photo="img/web/wall-cosmos.jpg" data-svg="img/theme-cosmos.svg" loading="lazy">
+                <span>🚀 Ультрафіолет Космос</span>
+                <span class="theme-swatch" style="background:#7c3aed;"></span>
+              </button>
+            </div>
+
+            <a href="#/themes" class="btn btn-small btn-primary" style="margin-top:4px; width:100%;" id="popover-open-customizer">
+              🎛️ Власні шпалери та кольори...
+            </a>
+          </div>
+
+          <button type="button" class="icon-btn" id="btn-backup" aria-label="Комплексний експорт та резервні копії RS6" title="Експорт екосистеми (JSON, CSV, Markdown, ICS)">💾</button>
+          <button type="button" class="icon-btn" id="btn-about" aria-label="Про версію v7.4.2 RS8" title="Про систему StudyPlanner v7.4.2 (build 754) RS8">ℹ️</button>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- РІВЕНЬ 2 НАВІГАЦІЇ RS6: Контекстна суб-панель маршруту, Серії днів, Undo/Redo та статусу Python -->
+  <div id="rs6-context-bar" class="rs6-context-bar no-print" role="region" aria-label="Контекстна панель швидкого доступу RS6">
+    <div id="rs6-context-inner" class="container rs6-context-inner"></div>
+  </div>
+
+  <main id="main" class="container" tabindex="-1"></main>
+
+  <!-- НИЖНЯ ЦИФРОВА ЕКОСИСТЕМА v7.2: Classroom, Google, Gmail, Нотатки, Google Meet та Gemini / Gem-Бот -->
+  <div id="bottom-ecosystem-mount" class="container no-print"></div>
+
+  <!-- РІВЕНЬ 3 НАВІГАЦІЇ RS6 (Адаптивний мобільний скляний Док внизу екрана) -->
+  <nav class="mobile-bottom-dock no-print" aria-label="Швидка мобільна навігація RS6">
+    <a href="#/" id="mob-nav-list" class="mob-dock-item active">
+      <span class="mob-dock-icon">🏠</span>
+      <span>Головна</span>
+    </a>
+    <a href="#/teacher" id="mob-nav-teacher" class="mob-dock-item">
+      <span class="mob-dock-icon">👩‍🏫</span>
+      <span>Викладач</span>
+    </a>
+    <a href="#/new" id="mob-nav-new" class="mob-dock-item mob-dock-fab">
+      <span class="mob-dock-icon">➕</span>
+      <span>Додати</span>
+    </a>
+    <a href="#/portfolio" id="mob-nav-portfolio" class="mob-dock-item">
+      <span class="mob-dock-icon">💼</span>
+      <span>Портфоліо</span>
+    </a>
+    <button type="button" id="mob-nav-drawer" class="mob-dock-item">
+      <span class="mob-dock-icon">🎛️</span>
+      <span>Панель</span>
+    </button>
+  </nav>
+
+  <footer class="site-footer no-print">
+    <div class="container footer-inner">
+      <div class="footer-top-row">
+        <div class="footer-brand-info">
+          <div class="avatar-luxury-frame frame-royal-cyan avatar-size-xs">
+            <div class="avatar-luxury-ring"></div>
+            <img src="img/avatars/author-kovalyshyn.jpg" alt="Максим Ковалишин" class="avatar-luxury-img">
+          </div>
+          <strong>StudyPlanner v7.4.2</strong> <span>(build 754) RS8</span>
+          <span class="author-badge-pill">👑 Автор: Максим Ковалишин • Студент групи К-41</span>
+        </div>
+        <div class="footer-links">
+          <a href="#/">Кабінет Студента</a>
+          <span>•</span>
+          <a href="#/teacher">Кабінет Викладача (Каб. № 55)</a>
+          <span>•</span>
+          <a href="#/owner">Кабінет Власника (Максим К.)</a>
+          <span>•</span>
+          <a href="#/docs">Word &amp; Документи</a>
+          <span>•</span>
+          <a href="#/portfolio">Портфоліо &amp; CV</a>
+          <span>•</span>
+          <a href="#/analytics">Статистика RS6</a>
+          <span>•</span>
+          <a href="#/grades">Оцінки ECTS</a>
+          <span>•</span>
+          <a href="#/flashcards">Флеш-картки</a>
+          <span>•</span>
+          <a href="#/themes">Студія 20 тем</a>
+          <span>•</span>
+          <a href="#/article">Про проєкт &amp; Підтримка</a>
+          <span>•</span>
+          <button type="button" id="footer-btn-theme">Тема: <span id="current-theme-label">Класична лазур</span></button>
+          <span>•</span>
+          <button type="button" id="footer-btn-backup">Експорт RS6</button>
+          <span>•</span>
+          <button type="button" id="footer-btn-print" onclick="window.print()">Друк</button>
+          <span>•</span>
+          <button type="button" id="footer-btn-about">Про версію 7.2.1</button>
+        </div>
+      </div>
+
+      <div class="footer-author-contacts-bar">
+        <span><strong>Власник проєкту StudyPlanner:</strong> Максим Ковалишин (група К-41)</span>
+        <a href="https://t.me/MaxNT_Official" target="_blank" rel="noopener noreferrer" class="contact-social-btn tg-btn">
+          <img src="img/icons/icon-telegram.svg" alt="Telegram" width="18" height="18">
+          <span>CEO: <strong>@MaxNT_Official</strong></span>
+        </a>
+        <a href="mailto:maxkovalyshyn2017@gmail.com" class="contact-social-btn gmail-btn">
+          <img src="img/icons/icon-gmail.svg" alt="Gmail" width="18" height="18">
+          <span>Автор: <strong>maxkovalyshyn2017@gmail.com</strong></span>
+        </a>
+        <a href="mailto:solonynkonm_v@sclnau.com.ua" class="contact-social-btn gmail-btn">
+          <img src="img/icons/icon-gmail.svg" alt="Gmail" width="18" height="18">
+          <span>Викладач (Солонинко Н. М.): <strong>solonynkonm_v@sclnau.com.ua</strong></span>
+        </a>
+      </div>
+
+      <div class="footer-copyright-row">
+        <div>
+          <strong>© 2026, StudyPlanner v7.4.2 (build 754) RS8. Автор: Максим Ковалишин.</strong> Всі права захищені, вміст захищений під авторським правом.
+        </div>
+        <div style="color:var(--muted);">
+          Варіант 6 • Глобальний реліз v7.4.2 (build 754) RS8 • Кабінети Викладача і Студента, Paint, Таблиці &amp; Python 3
+        </div>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Spotlight Командна палітра Ctrl+K (v7.4.2 RS8) -->
+  <dialog id="command-palette-dialog" aria-label="Командна палітра пошуку та швидких дій">
+    <div class="cmd-header">
+      <span style="font-size:1.2rem;">🔍</span>
+      <input type="text" id="cmd-palette-input" class="cmd-input" placeholder="Введіть команду, викладач, тест, Google Форми, підтримка, портфоліо, оцінки або завдання..." autocomplete="off">
+      <button type="button" class="btn btn-small" id="cmd-palette-close">Esc</button>
+    </div>
+    <div id="cmd-palette-list" class="cmd-list" role="listbox"></div>
+    <div class="cmd-footer">
+      <span>↑↓ навігація • Enter виконати • Esc закрити</span>
+      <span>StudyPlanner v7.4.2 RS8 (b728)</span>
+    </div>
+  </dialog>
+
+  <!-- Бічна Слайдер-Панель «🎛️ Центр керування RS6 & Python Sync» -->
+  <dialog id="rs6-quick-drawer" class="rs6-drawer-dialog" aria-label="Центр керування StudyPlanner RS6">
+    <div class="rs6-drawer-header">
+      <div>
+        <strong style="font-size:1.05rem;">🎛️ Центр керування RS6</strong>
+        <span style="display:block; font-size:0.75rem; color:var(--muted);">Швидкі дії, Python Sync &amp; Журнал подій</span>
+      </div>
+      <button type="button" class="btn btn-small" id="rs6-drawer-close">✕</button>
+    </div>
+    <div id="rs6-drawer-body" class="rs6-drawer-body"></div>
+  </dialog>
+
+  <!-- Повноекранний режим концентрації «🧘 Zen Focus Mode» -->
+  <dialog id="zen-focus-dialog" class="zen-dialog" aria-label="Повноекранний режим концентрації Zen">
+    <div style="display:flex; justify-content:flex-end;">
+      <button type="button" class="btn btn-small" id="zen-focus-close">✕ Вийти з Zen-режиму (Esc)</button>
+    </div>
+    <div id="zen-focus-body"></div>
+  </dialog>
+
+  <!-- Діалог підтвердження дії -->
+  <dialog id="confirm-dialog" aria-labelledby="confirm-title" aria-describedby="confirm-text">
+    <form method="dialog">
+      <h2 id="confirm-title">Видалити завдання?</h2>
+      <p id="confirm-text"></p>
+      <div class="dialog-actions">
+        <button type="submit" value="cancel" class="btn" id="confirm-cancel">Скасувати</button>
+        <button type="submit" value="ok" class="btn btn-danger" id="confirm-ok">Підтвердити</button>
+      </div>
+    </form>
+  </dialog>
+
+  <!-- Модальне вікно перегляду зображення (Lightbox) -->
+  <dialog id="lightbox-dialog" aria-label="Перегляд зображення">
+    <div style="display:flex; justify-content:space-between; align-items:center; gap:12px; margin-bottom:12px;">
+      <h3 id="lightbox-title" style="margin:0; font-size:1.15rem;">Прикріплене зображення</h3>
+      <button type="button" class="btn btn-small" id="lightbox-close">✕ Закрити</button>
+    </div>
+    <div style="text-align:center;">
+      <img id="lightbox-img" src="" alt="Збільшене зображення">
+    </div>
+  </dialog>
+
+  <!-- Модальне вікно інтерактивних сервісів екосистеми v7.2 (Google, Gmail, Нотатки, Google Meet, Gemini & Gem-Бот) -->
+  <dialog id="ecosystem-modal" aria-labelledby="ecosystem-modal-title">
+    <div style="display:flex; justify-content:space-between; align-items:center; gap:12px; margin-bottom:14px; padding-bottom:10px; border-bottom:1px solid var(--border);">
+      <h2 id="ecosystem-modal-title" style="margin:0; font-size:1.15rem;">🌐 Цифрова Екосистема</h2>
+      <button type="button" class="btn btn-small" id="ecosystem-modal-close">✕ Закрити</button>
+    </div>
+    <div id="ecosystem-modal-body"></div>
+  </dialog>
+
+  <!-- Модальне вікно «Про версію v7.4.2 (build 754) RS8» -->
+  <dialog id="about-dialog" aria-labelledby="about-title">
+    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px;">
+      <div style="display:flex; align-items:center; gap:12px;">
+        <div class="avatar-luxury-frame frame-royal-cyan avatar-size-xs">
+          <div class="avatar-luxury-ring"></div>
+          <img src="img/avatars/author-kovalyshyn.jpg" alt="Максим Ковалишин" class="avatar-luxury-img">
+        </div>
+        <h2 id="about-title" style="margin:0;">StudyPlanner v7.4.2 <span class="badge-v2">build 754 • RS8</span></h2>
+      </div>
+      <button type="button" class="btn btn-small" id="about-close">✕</button>
+    </div>
+    <p style="margin:0 0 8px;"><strong>Автор:</strong> Максим Ковалишин — студент групи К-41, власник проєкту StudyPlanner</p>
+    <div class="author-contact-pills" style="margin-bottom:12px;">
+      <a href="https://t.me/MaxNT_Official" target="_blank" rel="noopener noreferrer" class="contact-social-btn tg-btn">
+        <img src="img/icons/icon-telegram.svg" alt="Telegram" width="18" height="18">
+        <span>CEO: <strong>@MaxNT_Official</strong></span>
+      </a>
+      <a href="mailto:maxkovalyshyn2017@gmail.com" class="contact-social-btn gmail-btn">
+        <img src="img/icons/icon-gmail.svg" alt="Gmail" width="18" height="18">
+        <span>Автор: <strong>maxkovalyshyn2017@gmail.com</strong></span>
+      </a>
+      <a href="mailto:solonynkonm_v@sclnau.com.ua" class="contact-social-btn gmail-btn">
+        <img src="img/icons/icon-gmail.svg" alt="Gmail" width="18" height="18">
+        <span>Солонинко Н. М.: <strong>solonynkonm_v@sclnau.com.ua</strong></span>
+      </a>
+    </div>
+    <div style="font-size:0.88rem; line-height:1.56; margin-bottom:16px;">
+      <p style="margin:0 0 6px;"><strong>Ключові інновації релізу v7.4.2 (build 754) RS8:</strong></p>
+      <ul style="padding-left:20px; margin:6px 0;">
+        <li>👩‍🏫 <strong>Оновлений Кабінет Солонинко Наталії Миколаївни (<code>#/teacher</code>):</strong> портретна аватарка у святковій рамці, офіційне біографічне досьє з редагуванням контексту, впорядкована 8-секційна навігація, призначення тестувань і контрольних із файлами та дедлайнами, запрошення на конференції й олімпіади, облік звітності з практики.</li>
+        <li>⏱️ <strong>3 формати годинника, Таймер тестування &amp; Студія Paint:</strong> цифровий табло-годинник, живий векторний циферблат зі стрілками та хронометр <code>00:00:00</code>; зупинка, продовження, скидання й закріплення таймера; секундомір; конструктор документів і таблиць для друку A4, блокнот Notepad та графічна дошка <strong>Paint</strong>.</li>
+        <li>🎓 <strong>Кабінет Студента К-41 &amp; Підтримка:</strong> двокрокове міні-інтро (<em>«Вітаю!» → «Раді тебе вітати!»</em>), 7-денна інфографіка, дошка тестів і олімпіад ЦК F3, перехід у Google Форми та єдиний Центр підтримки студента й викладача.</li>
+      </ul>
+      <div class="shortcuts-hint-box">
+        <strong>⌨️ Гарячі клавіші v7.4.2 RS8:</strong>
+        <code>Ctrl+K</code> — палітра • <code>L</code> — Викладач F3 • <code>P</code> — Портфоліо • <code>A</code> — Статистика • <code>G</code> — Оцінки • <code>D</code> — Центр керування • <code>Z</code> — Zen-екран • <code>V</code> — 5 режимів • <code>T</code> — 20 тем • <code>Alt+S</code> — Пуск • <code>?</code> — усі гарячі клавіші
+      </div>
+      <p style="color:var(--muted); font-size:0.82rem; border-top:1px solid var(--border); padding-top:8px; margin-top:12px;">
+        © 2026, StudyPlanner v7.4.2 (build 754) RS8. Автор: Максим Ковалишин. Всі права захищені, вміст захищений під авторським правом.
+      </p>
+    </div>
+    <div class="dialog-actions">
+      <button type="button" class="btn" id="btn-replay-splash">✨ Міні-інтро</button>
+      <a href="#/owner" class="btn" onclick="document.getElementById('about-dialog').close()">👑 Власник</a>
+      <a href="#/teacher" class="btn" onclick="document.getElementById('about-dialog').close()">👩‍🏫 Викладач F3</a>
+      <a href="#/portfolio" class="btn" onclick="document.getElementById('about-dialog').close()">💼 Портфоліо</a>
+      <button type="button" class="btn btn-primary" id="about-ok">Чудово!</button>
+    </div>
+  </dialog>
+
+  <!-- Модальне вікно комплексного експорту/імпорту даних RS6 -->
+  <dialog id="backup-dialog" aria-labelledby="backup-title">
+    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px;">
+      <h2 id="backup-title" style="margin:0;">💾 Центр експорту екосистеми v7.4.2 RS8</h2>
+      <button type="button" class="btn btn-small" id="backup-close">✕</button>
+    </div>
+    <p style="font-size:0.9rem; color:var(--muted); margin-bottom:14px;">
+      Зберігайте повний знімок екосистеми v7.4.2 RS8 (завдання + кабінет викладача F3 + Word &amp; Документи + Презентації + Нотатки Pro + портфоліо + оцінки ECTS + розклад Meet), календар (.ICS), Excel (.CSV) або Markdown.
+    </p>
+    <div style="display:flex; flex-direction:column; gap:14px;">
+      <div style="padding:14px; background:var(--surface-card); border-radius:10px; border:1px solid var(--border);">
+        <strong style="display:block; margin-bottom:6px;">📥 Мультиекспорт даних (v7.4.2 build 754 RS8)</strong>
+        <div style="display:flex; gap:8px; flex-wrap:wrap; margin-top:8px;">
+          <button type="button" class="btn btn-small btn-primary" id="btn-export-download">📦 Пакет екосистеми (.JSON)</button>
+          <button type="button" class="btn btn-small" id="btn-export-ics">📅 Календар (.ICS)</button>
+          <button type="button" class="btn btn-small" id="btn-export-csv">📊 Таблиця Excel (.CSV)</button>
+          <button type="button" class="btn btn-small" id="btn-export-md">📝 План-звіт (.MD)</button>
+        </div>
+      </div>
+
+      <div style="padding:14px; background:var(--surface-card); border-radius:10px; border:1px solid var(--border);">
+        <strong style="display:block; margin-bottom:6px;">📤 Відновлення з резервної копії (.JSON)</strong>
+        <p style="margin:0 0 10px; font-size:0.85rem; color:var(--text-secondary);">Підтримуються як пакети StudyPlanner RS6, так і файли попередніх версій:</p>
+        <input type="file" id="backup-file-input" accept=".json,application/json" style="margin-bottom:10px; width:100%;">
+        <button type="button" class="btn btn-small" id="btn-import-run">📤 Відновити дані з файлу</button>
+      </div>
+    </div>
+    <div class="dialog-actions" style="margin-top:16px;">
+      <button type="button" class="btn" id="backup-done">Закрити</button>
+    </div>
+  </dialog>
+
+  <div id="toast" class="toast" role="status" aria-live="polite" aria-atomic="true"></div>
+
+  <!-- Core Domain Layer -->
+  <script src="js/validator.js"></script>
+  <script src="js/storage.js"></script>
+  <script src="js/taskManager.js"></script>
+  <script src="js/filter.js"></script>
+
+  <!-- UI & Feature Subsystems v7.4.2 (build 754) RS8 -->
+  <script src="js/modules/dom.js"></script>
+  <script src="js/modules/welcome.js"></script>
+  <script src="js/modules/themeEngine.js"></script>
+  <script src="js/modules/focusAudio.js"></script>
+  <script src="js/modules/smartTable.js"></script>
+  <script src="js/modules/gradebook.js"></script>
+  <script src="js/modules/flashcards.js"></script>
+  <script src="js/modules/portfolio.js"></script>
+  <script src="js/modules/analytics.js"></script>
+  <script src="js/modules/interactivePanels.js"></script>
+  <script src="js/modules/officeIcons.js"></script>
+  <script src="js/modules/appIcons.js"></script>
+  <script src="js/modules/settingsCenter.js"></script>
+  <script src="js/modules/winterFx.js"></script>
+  <script src="js/modules/shellRS8.js"></script>
+  <script src="js/modules/wordProcessor.js"></script>
+  <script src="js/modules/presentationsStudio.js"></script>
+  <script src="js/modules/pptxExport.js"></script>
+  <script src="js/modules/docxExport.js"></script>
+  <script src="js/modules/xlsxExport.js"></script>
+  <script src="js/modules/attendanceJournal.js"></script>
+  <script src="js/modules/studentProgress.js"></script>
+  <script src="js/modules/teacherCalendar.js"></script>
+  <script src="js/modules/gradeImport.js"></script>
+  <script src="js/modules/semesterReport.js"></script>
+  <script src="js/modules/dataAudit.js"></script>
+  <script src="js/modules/teacherStudio.js"></script>
+  <script src="js/modules/teacherPowerTools.js"></script>
+  <script src="js/modules/workspaceDock.js"></script>
+  <script src="js/modules/quizEngine.js"></script>
+  <script src="js/modules/teacherLms.js"></script>
+  <script src="js/modules/teacherCabinet.js"></script>
+  <script src="js/modules/pairLog.js"></script>
+  <script src="js/modules/riskRadar.js"></script>
+  <script src="js/modules/lessonPlanner.js"></script>
+  <script src="js/modules/widgetsBoard.js"></script>
+  <script src="js/modules/devConsole.js"></script>
+  <script src="js/modules/ownerCabinet.js"></script>
+  <script src="js/modules/commandPalette.js"></script>
+
+  <!-- Application Controller -->
+  <script src="js/app.js"></script>
+</body>
+</html>

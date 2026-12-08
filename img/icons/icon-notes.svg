@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" fill="none">
+  <defs>
+    <linearGradient id="noteGrad" x1="6" y1="6" x2="58" y2="58" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#F59E0B"/>
+      <stop offset="100%" stop-color="#EA580C"/>
+    </linearGradient>
+  </defs>
+  <rect x="6" y="6" width="52" height="52" rx="14" fill="url(#noteGrad)"/>
+  <rect x="15" y="14" width="34" height="36" rx="6" fill="#FFFBEB"/>
+  <line x1="21" y1="23" x2="43" y2="23" stroke="#D97706" stroke-width="3" stroke-linecap="round"/>
+  <line x1="21" y1="31" x2="43" y2="31" stroke="#F59E0B" stroke-width="3" stroke-linecap="round"/>
+  <line x1="21" y1="39" x2="34" y2="39" stroke="#F59E0B" stroke-width="3" stroke-linecap="round"/>
+  <path d="M39 43l11-11 5 5-11 11-6 1 1-6z" fill="#2563EB"/>
+</svg>

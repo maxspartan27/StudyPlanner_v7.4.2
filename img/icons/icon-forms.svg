@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64" role="img" aria-label="Google Forms">
+  <defs>
+    <linearGradient id="gfBg" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#a855f7"/>
+      <stop offset="100%" stop-color="#6d28d9"/>
+    </linearGradient>
+  </defs>
+  <rect x="10" y="6" width="44" height="52" rx="10" fill="url(#gfBg)"/>
+  <path d="M40 6l14 14H43a3 3 0 0 1-3-3V6z" fill="#d8b4fe"/>
+  <circle cx="21" cy="27" r="2.6" fill="#ffffff"/>
+  <rect x="27" y="25" width="18" height="4" rx="2" fill="#ffffff"/>
+  <circle cx="21" cy="36" r="2.6" fill="#ffffff"/>
+  <rect x="27" y="34" width="18" height="4" rx="2" fill="#ffffff"/>
+  <circle cx="21" cy="45" r="2.6" fill="#ffffff"/>
+  <rect x="27" y="43" width="14" height="4" rx="2" fill="#ffffff"/>
+</svg>
